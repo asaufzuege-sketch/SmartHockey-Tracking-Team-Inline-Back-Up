@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="The comprehensive solution for inline and roller hockey players. Track your personal statistics, analyze your development, and optimize your game with SmartHockey Tracking Inline.">
+  <meta name="keywords" content="Hockey, Inline Hockey, Roller Hockey, Statistics, Tracking, Player Stats, Performance Analysis, SmartHockey">
+  <meta name="author" content="SmartHockey Products">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asaufzuege-sketch.github.io/SmartHockey-Tracking-Inline/">
+  
+  <title>SmartHockey Tracking Inline - Inline Hockey Statistics & Performance Analysis</title>
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="SmartHockey Tracking Inline - Inline Hockey Statistics">
+  <meta property="og:description" content="The comprehensive solution for inline and roller hockey players. Track your personal statistics, analyze your development, and optimize your game.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://asaufzuege-sketch.github.io/SmartHockey-Tracking-Inline/">
+  <meta property="og:image" content="https://asaufzuege-sketch.github.io/SmartHockey-Tracking-Inline/icons/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="SmartHockey Products">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SmartHockey Tracking Inline">
+  <meta name="twitter:description" content="The comprehensive solution for inline and roller hockey players. Track stats, analyze performance.">
+  <meta name="twitter:image" content="https://asaufzuege-sketch.github.io/SmartHockey-Tracking-Inline/icons/icon-512.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SmartHockey">
+  
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  
+  <!-- Google AdSense - Only load in normal browser, block in TWA/Android App -->
+  <script>
+  (function() {
+    var isTWA = document.referrer.includes('android-app://');
+    var isStandalone = navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches;
+
+    if (!isTWA && !isStandalone) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5732672425319405';
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+      console.log('[AdSense] Loaded - running in normal browser');
+    } else {
+      console.log('[AdSense] Blocked - running as TWA/standalone app (isTWA=' + isTWA + ', isStandalone=' + isStandalone + ')');
+    }
+  })();
+  </script>
+  
+  <link rel="stylesheet" href="style.css?v=3.3.3" />
+  <link rel="stylesheet" href="season_table_styles.css?v=3.3.3" />
+  <link rel="stylesheet" href="season_map_momentum.css?v=3.3.3" />
+  
+  <!-- Force CSS to be parsed before continuing -->
+  <script>
+  // Force CSS to be parsed before continuing
+  document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+    if (!link.sheet) {
+      link.media = 'print';
+      link.onload = function() { this.media = 'all'; };
+    }
+  });
+  </script>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+  <!-- Storage Migration Script - Must run BEFORE any other scripts -->
+  <script>
+  (function migrateStorage() {
+    const PREFIX = 'sInline_';
+    const migrationDoneKey = PREFIX + 'migration_done';
+    
+    // Skip if already migrated
+    if (localStorage.getItem(migrationDoneKey)) {
+      console.log('[Storage] Migration already completed');
+      return;
+    }
+    
+    console.log('[Storage Migration] Starting migration...');
+    
+    // Collect all keys that need migration (not starting with any app prefix)
+    // Get all keys first to avoid issues with modifying localStorage during iteration
+    const allKeys = Object.keys(localStorage);
+    const excludedPrefixes = ['sInline_', 's1player_', 's1team_', 's918_', 'sLight_'];
+    const keysToMigrate = allKeys.filter(key => 
+      key && !excludedPrefixes.some(prefix => key.startsWith(prefix))
+    );
+    
+    // Migrate all found keys
+    let migratedCount = 0;
+    keysToMigrate.forEach(key => {
+      const oldData = localStorage.getItem(key);
+      if (oldData !== null) {
+        const newKey = PREFIX + key;
+        // Only migrate if new key doesn't exist yet
+        if (localStorage.getItem(newKey) === null) {
+          localStorage.setItem(newKey, oldData);
+          migratedCount++;
+          console.log(`[Storage Migration] Migrated: ${key} → ${newKey}`);
+        }
+      }
+    });
+    
+    // Mark migration as done
+    localStorage.setItem(migrationDoneKey, 'true');
+    console.log(`[Storage Migration] Completed! Migrated ${migratedCount} keys.`);
+  })();
+  </script>
+</head>
+<body>
+  <div id="billingPaywall" class="billing-paywall" style="display:none;">
+    <div class="billing-card">
+      <h2>SmartHockey Inline</h2>
+      <p id="billingPriceText">One-time unlock: 1 USD</p>
+      <p>Unlock the full app permanently with a one-time purchase.</p>
+      <button id="billingPurchaseBtn" class="confirm-btn billing-action-btn">Unlock for 1 USD</button>
+      <button id="billingRestoreBtn" class="top-btn billing-action-btn">Restore Purchase</button>
+      <div class="billing-license-row">
+        <input type="text" id="billingLicenseInput" maxlength="64" placeholder="License code" autocomplete="off" />
+        <button id="billingLicenseBtn" class="top-btn">Apply</button>
+      </div>
+      <p id="billingMessage" class="billing-message"></p>
+    </div>
+  </div>
+
+  <!-- TEAMAUSWAHL SEITE (NEUE ERSTE SEITE) -->
+  <div id="teamSelectionPage" class="page">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="teamSelectionInfoBtn" class="top-btn">Info</button>
+      </div>
+    </div>
+    <h1>TEAM SELECTION</h1>
+    <p class="center-text">Select a team or create a new team</p>
+    
+    <!-- HIER: Dynamischer Container für Team-Buttons -->
+    <div id="teamSelectionContainer"></div>
+    
+    <!-- Backup Section -->
+    <div id="backupSection" class="backup-buttons">
+        <button id="downloadBackupBtn" class="backup-btn">📥 Download Backup</button>
+        <button id="uploadBackupBtn" class="backup-btn">📤 Restore Backup</button>
+    </div>
+    
+    <!-- Legal / App Buttons -->
+    <div class="legal-buttons">
+      <button id="privacyPolicyBtn" class="legal-btn">🔒 Privacy Policy</button>
+      <button id="termsOfServiceBtn" class="legal-btn">📄 Terms of Service</button>
+      <button id="rateAppBtn" class="legal-btn">⭐ Rate App</button>
+    </div>
+
+    <!-- Team Name Edit Modal -->
+    <div id="teamEditModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h3>Edit Team Name</h3>
+        <input type="text" id="teamNameInput" placeholder="Enter team name" maxlength="30" />
+        <div class="modal-buttons">
+          <button id="saveTeamNameBtn" class="confirm-btn">Save</button>
+          <button id="cancelTeamEditBtn" class="cancel-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Confirmation Modal -->
+  <div id="exitConfirmModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>Do you really want to exit the app?</h3>
+      <p>Any unsaved changes are saved locally before exiting, as usual.</p>
+      <div class="modal-buttons">
+        <button id="exitCancelBtn" class="exit-modal-btn exit-modal-cancel">Cancel</button>
+        <button id="exitConfirmBtn" class="exit-modal-btn exit-modal-confirm">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER SELECTION -->
+  <div id="playerSelectionPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="backToTeamSelectionBtn" class="top-btn back-btn">← Team Selection</button>
+        <button id="gameDataBtn" class="top-btn game-data-btn">Game Center</button>
+        <button id="lineupBtn" class="top-btn lineup-btn">Line Up</button>
+        <button id="resetPlayersBtn" class="top-btn danger-btn">Reset</button>
+      </div>
+    </div>
+    <h1>PLAYER SELECTION</h1>
+    <p class="subtitle">Select the players to display in the table</p>
+    <div class="current-team-info">
+      <!-- Text 'Aktuelles Team:' entfernt, nur noch der Teamname -->
+      <span id="currentTeamDisplay"></span>
+    </div>
+    <ul id="playerList" class="player-list"></ul>
+  </div>
+
+  <!-- STATS SEITE (GAME DATA) -->
+  <div id="statsPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="selectPlayersBtn" class="top-btn">Select Players</button>
+        <button id="torbildBtn" class="top-btn">Goal Map</button>
+        <button id="goalValueBtn" class="top-btn">Goal Value</button>
+        <button id="exportSeasonFromStatsBtn" class="top-btn export-season">Export Season</button>
+        <button id="seasonBtn" class="top-btn season-highlight">Season</button>
+        <button id="seasonMapBtn" class="top-btn season-highlight">Season Map</button>
+        <button id="lineupBtnFromStats" class="top-btn lineup-btn">Line Up</button>
+        <button id="exportBtn" class="top-btn export-csv">Download</button>
+        <button id="resetBtn" class="top-btn danger-btn reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <h1>GAME CENTER</h1>
+    <div class="current-team-info">
+      <!-- "Team:" Text entfernt -->
+      <span><strong id="statsTeamDisplay"></strong></span>
+    </div>
+    <div id="statsScrollContainer">
+      <div id="statsContainer"></div>
+    </div>
+  </div>
+
+  <!-- GOAL MAP SEITE -->
+  <div id="torbildPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="backToStatsBtn" class="top-btn back-btn">← Back</button>
+        <select id="goalMapPlayerFilter" class="top-btn player-filter-btn">
+          <option value="">All Players</option>
+        </select>
+        <select id="goalMapGoalieFilter" class="top-btn player-filter-btn">
+          <option value="">All Goalies</option>
+        </select>
+        <select id="timeModeSelect" class="top-btn player-filter-btn time-mode-select">
+          <option value="" disabled selected>Time Mode</option>
+          <option value="3x20">3 x 20 min</option>
+          <option value="2x25">2 x 25 min</option>
+          <option value="4x15">4 x 15 min</option>
+          <option value="2x30">2 x 30 min</option>
+        </select>
+        <button id="exportSeasonMapBtn" class="top-btn export-season">Export Season Map</button>
+        <button id="resetTorbildBtn" class="top-btn danger-btn reset-btn">Reset</button>
+      </div>
+    </div>
+    <h1>GOAL MAP</h1>
+    <div id="workflowStatusIndicator" class="workflow-indicator" style="display: none;">
+      <span id="workflowStatusText"></span>
+    </div>
+    <div class="torbild-layout">
+      <div class="field-column">
+        <div class="img-box field-box" id="fieldBox">
+          <img src="Spielfeld Overlay Inline.png" alt="Spielfeld Overlay" />
+        </div>
+      </div>
+      <div class="goal-column">
+        <div class="img-box goal-img-box" id="goalGreenBox">
+          <img src="Tor Grün.png" alt="Tor (Grün)" />
+        </div>
+        <div class="img-box goal-img-box" id="goalRedBox">
+          <img src="Tor Rot.png" alt="Tor (Rot)" />
+        </div>
+        <div class="time-tracking-box" id="timeTrackingBox">
+          <div class="period" data-period="p1">
+            <div class="period-title">1st Period</div>
+            <div class="period-buttons top-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+            <div class="period-numbers">
+              <span class=" num-center">19 - 15</span><span class="num-center">14 - 10</span>
+              <span class="num-center">9 - 5</span><span class="num-center">4 - 0</span>
+            </div>
+            <div class="period-buttons bottom-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+          </div>
+          <div class="period" data-period="p2">
+            <div class="period-title">2nd Period</div>
+            <div class="period-buttons top-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+            <div class="period-numbers">
+              <span class=" num-center">19 - 15</span><span class="num-center">14 - 10</span>
+              <span class="num-center">9 - 5</span><span class="num-center">4 - 0</span>
+            </div>
+            <div class="period-buttons bottom-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+          </div>
+          <div class="period" data-period="p3">
+            <div class="period-title">3rd Period</div>
+            <div class="period-buttons top-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+            <div class="period-numbers">
+              <span class=" num-center">19 - 15</span><span class="num-center">14 - 10</span>
+              <span class="num-center">9 - 5</span><span class="num-center">4 - 0</span>
+            </div>
+            <div class="period-buttons bottom-row">
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+              <button class="time-btn">0</button><button class="time-btn">0</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOAL VALUE PAGE -->
+  <div id="goalValuePage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="backFromGoalValueBtn" class="top-btn back-btn">← Back</button>
+        <button id="resetGoalValueBtn" class="top-btn danger-btn reset-btn">Reset</button>
+      </div>
+    </div>
+    <div style="margin-top:18px; padding:10px;">
+      <h1>GOAL VALUE</h1>
+      <div id="goalValueContainer"></div>
+    </div>
+  </div>
+
+  <!-- SEASON MAP PAGE -->
+  <div id="seasonMapPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="backToStatsFromSeasonMapBtn" class="top-btn back-btn">← Back</button>
+        <select id="seasonMapPlayerFilter" class="top-btn player-filter-btn">
+          <option value="">All Players</option>
+        </select>
+        <select id="seasonMapGoalieFilter" class="top-btn player-filter-btn">
+          <option value="">All Goalies</option>
+        </select>
+        <button id="exportSeasonMapPageBtn" class="top-btn export-csv">Download</button>
+        <button id="resetSeasonMapBtn" class="top-btn danger-btn reset-btn">Reset</button>
+      </div>
+    </div>
+    <h1>SEASON MAP</h1>
+    <div class="torbild-layout">
+      <div class="field-column">
+        <div class="img-box field-box" id="seasonFieldBox">
+          <img src="Spielfeld Overlay Inline.png" alt="Spielfeld Overlay" />
+        </div>
+      </div>
+      <div class="goal-column">
+        <div class="img-box goal-img-box" id="seasonGoalGreenBox">
+          <img src="Tor Grün.png" alt="Tor (Grün)" />
+        </div>
+        <div class="img-box goal-img-box" id="seasonGoalRedBox">
+          <img src="Tor Rot.png" alt="Tor (Rot)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEASON SEITE -->
+  <div id="seasonPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="backToStatsFromSeasonBtn" class="top-btn back-btn">← Back</button>
+        <button id="exportSeasonBtn" class="top-btn export-csv">Download</button>
+        <button id="resetSeasonBtn" class="top-btn danger-btn reset-btn">Reset</button>
+      </div>
+    </div>
+    <h1>SEASON</h1>
+    <div id="seasonContainer"></div>
+    
+    <!-- Add Time Modal -->
+    <div id="addTimeModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h3>Add Time</h3>
+        <p>Player: <span id="addTimePlayerName"></span></p>
+        <p>Current Time: <span id="addTimeCurrentTime"></span></p>
+        
+        <div class="time-input-group">
+          <label>Add time (MM:SS):</label>
+          <input type="text" id="addTimeInput" placeholder="00:00" pattern="[0-9]{1,2}:[0-9]{2}">
+        </div>
+        
+        <div class="modal-buttons">
+          <button id="addTimeCancelBtn">Cancel</button>
+          <button id="addTimeConfirmBtn">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINE UP SEITE -->
+  <div id="lineUpPage" class="page" style="display:none;">
+    <div class="page-top">
+      <div class="top-bar">
+        <button id="lineUpPlayerSelectionBtn" class="top-btn back-btn">Player Selection</button>
+        <button id="lineUpChangeLineBtn" class="top-btn lineup-change-line-btn">Change Line</button>
+        <div class="player-out-container">
+          <button id="lineUpPlayerOutBtn" class="top-btn lineup-player-out-btn">Player out <span class="player-out-dot"></span></button>
+          <div id="playerOutDropdown" class="player-out-dropdown">
+            <div id="playerOutList" class="player-out-list">
+              <!-- Dynamisch gefüllt -->
+            </div>
+          </div>
+        </div>
+        <button id="lineUpGameDataBtn" class="top-btn game-data-btn">Game Center</button>
+        <button id="lineUpExportPdfBtn" class="top-btn lineup-export-pdf-btn">Download</button>
+      </div>
+    </div>
+    <h1 class="lineup-title">LINE UP</h1>
+    <div id="lineupModeLabel" class="lineup-mode-label">BALANCED</div>
+    
+    <div id="lineUpContainer">
+      <!-- 4 Linien (Offense) -->
+      <div class="lineup-section lineup-forwards">
+        <div class="lineup-line" data-line="1">
+          <div class="lineup-line-row">
+            <button class="lineup-position" data-pos="OL" data-line="1">OL 1</button>
+            <button class="lineup-position" data-pos="OR" data-line="1">OR 1</button>
+          </div>
+          <div class="lineup-line-stats">0G / +- 0 / 0 Sh</div>
+        </div>
+        <div class="lineup-line" data-line="2">
+          <div class="lineup-line-row">
+            <button class="lineup-position" data-pos="OL" data-line="2">OL 2</button>
+            <button class="lineup-position" data-pos="OR" data-line="2">OR 2</button>
+          </div>
+          <div class="lineup-line-stats">0G / +- 0 / 0 Sh</div>
+        </div>
+        <div class="lineup-line" data-line="3">
+          <div class="lineup-line-row">
+            <button class="lineup-position" data-pos="OL" data-line="3">OL 3</button>
+            <button class="lineup-position" data-pos="OR" data-line="3">OR 3</button>
+          </div>
+          <div class="lineup-line-stats">0G / +- 0 / 0 Sh</div>
+        </div>
+        <div class="lineup-line" data-line="4">
+          <div class="lineup-line-row">
+            <button class="lineup-position" data-pos="OL" data-line="4">OL 4</button>
+            <button class="lineup-position" data-pos="OR" data-line="4">OR 4</button>
+          </div>
+          <div class="lineup-line-stats">0G / +- 0 / 0 Sh</div>
+        </div>
+      </div>
+      
+      <!-- 3 Defense Paare -->
+      <div class="lineup-section lineup-defense">
+        <div class="lineup-defense-pair" data-pair="1">
+          <button class="lineup-position" data-pos="DL" data-pair="1">DL 1</button>
+          <div class="lineup-pair-stats">0G / +- 0 / 0 Sh</div>
+          <button class="lineup-position" data-pos="DR" data-pair="1">DR 1</button>
+        </div>
+        <div class="lineup-defense-pair" data-pair="2">
+          <button class="lineup-position" data-pos="DL" data-pair="2">DL 2</button>
+          <div class="lineup-pair-stats">0G / +- 0 / 0 Sh</div>
+          <button class="lineup-position" data-pos="DR" data-pair="2">DR 2</button>
+        </div>
+        <div class="lineup-defense-pair" data-pair="3">
+          <button class="lineup-position" data-pos="DL" data-pair="3">DL 3</button>
+          <div class="lineup-pair-stats">0G / +- 0 / 0 Sh</div>
+          <button class="lineup-position" data-pos="DR" data-pair="3">DR 3</button>
+        </div>
+      </div>
+      
+      <!-- Special Teams Container -->
+      <div class="lineup-special-teams">
+        <!-- BOX PLAY Sektion (links) -->
+        <div class="lineup-section lineup-boxplay">
+          <h3 class="lineup-section-title">BOX PLAY</h3>
+          <div class="lineup-formation" data-formation="1">
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="BP-O" data-formation="1">BP O 1</button>
+            </div>
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="BP-DL" data-formation="1">BP DL 1</button>
+              <button class="lineup-position" data-pos="BP-DR" data-formation="1">BP DR 1</button>
+            </div>
+          </div>
+          <div class="lineup-formation" data-formation="2">
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="BP-O" data-formation="2">BP O 2</button>
+            </div>
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="BP-DL" data-formation="2">BP DL 2</button>
+              <button class="lineup-position" data-pos="BP-DR" data-formation="2">BP DR 2</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- POWER PLAY Sektion (rechts) -->
+        <div class="lineup-section lineup-powerplay">
+          <h3 class="lineup-section-title">POWER PLAY</h3>
+          <div class="lineup-formation" data-formation="1">
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="PP-OL" data-formation="1">PP OL 1</button>
+              <button class="lineup-position" data-pos="PP-OR" data-formation="1">PP OR 1</button>
+            </div>
+            <div class="lineup-formation-row lineup-pp-defense">
+              <button class="lineup-position" data-pos="PP-DL" data-formation="1">PP DL 1</button>
+              <button class="lineup-position" data-pos="PP-DR" data-formation="1">PP DR 1</button>
+            </div>
+          </div>
+          <div class="lineup-formation" data-formation="2">
+            <div class="lineup-formation-row">
+              <button class="lineup-position" data-pos="PP-OL" data-formation="2">PP OL 2</button>
+              <button class="lineup-position" data-pos="PP-OR" data-formation="2">PP OR 2</button>
+            </div>
+            <div class="lineup-formation-row lineup-pp-defense">
+              <button class="lineup-position" data-pos="PP-DL" data-formation="2">PP DL 2</button>
+              <button class="lineup-position" data-pos="PP-DR" data-formation="2">PP DR 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Player Selection Modal -->
+    <div id="lineUpPlayerModal" class="modal" style="display: none;">
+      <div class="modal-content lineup-player-modal">
+        <h3 id="lineUpModalTitle">Select Player</h3>
+        <div id="lineUpPlayerList" class="lineup-player-list"></div>
+        <div class="modal-buttons">
+          <button id="lineUpClearPositionBtn" class="cancel-btn">Clear Position</button>
+          <button id="lineUpCancelModalBtn" class="cancel-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- GLOBAL MODALS - Must be outside all .page containers -->
+  
+  <!-- Goal Value Export Modal (for Export Season button) -->
+  <div id="goalValueExportModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>Goal Value</h3>
+      
+      <div class="input-group">
+        <label for="opponentNameInput">Opponent Name:</label>
+        <input type="text" id="opponentNameInput" placeholder="Enter opponent" maxlength="30" />
+      </div>
+      
+      <div class="star-rating-group">
+        <label>Difficulty:</label>
+        <div id="starRating" class="star-rating">
+          <!-- 10 stars for 0.5 - 5.0 -->
+        </div>
+        <span id="starRatingValue">0</span>
+      </div>
+      
+      <div class="modal-buttons">
+        <button id="goalValueExportConfirm" class="confirm-btn">Confirm</button>
+        <button id="goalValueExportCancel" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/core/config.js?v=3.3.3"></script>
+  <script src="js/core/helpers.js?v=3.3.3"></script>
+  <script src="js/utils/indexeddb-backup.js?v=3.3.3"></script>
+  <script src="js/utils/storage.js?v=3.3.3"></script>
+  <script src="js/utils/marker-handler.js?v=3.3.3"></script>
+  <script src="js/modules/timer.js?v=3.3.3"></script>
+  <script src="js/modules/csv-handler.js?v=3.3.3"></script>
+  <script src="js/modules/team-selection.js?v=3.3.3"></script>
+  <script src="js/modules/player-selection.js?v=3.3.3"></script>
+  <script src="js/modules/stats-table.js?v=3.3.3"></script>
+  <script src="js/modules/season-table.js?v=3.3.3"></script>
+  <script src="js/modules/goal-map.js?v=3.3.3"></script>
+  <script src="js/modules/season-map.js?v=3.3.3"></script>
+  <script src="js/modules/goal-value.js?v=3.3.3"></script>
+  <script src="js/modules/line-up.js?v=3.3.3"></script>
+  <script src="js/modules/page-info.js?v=3.3.3"></script>
+  <script src="js/modules/theme-toggle.js?v=3.3.3"></script>
+  <script src="js/modules/billing.js?v=3.3.3"></script>
+  <script src="js/app.js?v=3.3.3"></script>
+  <script src="season_table_ui_patch.js?v=3.3.3"></script>
+  <script src="season_map_momentum.js?v=3.3.3"></script>
+  <script src="enhancements-wakelock.js?v=3.3.3"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      // KRITISCH: updateViaCache auf 'none' setzen!
+      navigator.serviceWorker.register('./service-worker.js', {
+        updateViaCache: 'none'
+      }).then(reg => {
+        console.log('[App] Service Worker registered');
+        
+        // Prüfe sofort auf Updates
+        reg.update();
+        
+        // Bei neuem SW: Seite neu laden
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'activated') {
+              console.log('[App] New version activated, reloading...');
+              window.location.reload();
+            }
+          });
+        });
+      }).catch(err => console.log('[App] Service Worker registration failed:', err));
+      
+      // Bei Controller-Wechsel: Seite neu laden
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        console.log('[App] Controller changed, reloading...');
+        window.location.reload();
+      });
+    }
+  </script>
+</body>
+</html>

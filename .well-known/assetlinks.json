@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.asaufzuege_sketch.smarthockey_inline",
+      "sha256_cert_fingerprints": [
+        "07:2E:76:4A:5E:02:F2:8E:A3:14:45:6E:92:7B:6E:8A:1B:0F:B6:6C:9C:58:41:7C:DF:C3:1B:A6:CE:D3:D7:7C"
+      ]
+    }
+  }
+]
